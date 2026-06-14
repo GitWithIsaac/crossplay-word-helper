@@ -48,7 +48,10 @@
   const RACK_ONLY_GROUP = "Rack only";
 
   function normalizeWord(value) {
-    const word = String(value || "").trim().toUpperCase();
+    const word = String(value || "")
+      .trim()
+      .split(/\s+/, 1)[0]
+      .toUpperCase();
     return /^[A-Z]+$/.test(word) ? word : "";
   }
 

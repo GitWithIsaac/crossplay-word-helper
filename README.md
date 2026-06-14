@@ -9,6 +9,7 @@ A small static, mobile-first helper for finding words from rack letters and boar
 - `app.js` - dictionary loading, matching, filtering, scoring, and rendering
 - `dictionary.txt` - public general English fallback dictionary
 - `words.txt` - tiny last-resort sample dictionary
+- `scripts/extract_zyzzyva_nwl2023.py` - local helper for extracting a private `nwl2023.txt` from NASPA Zyzzyva
 - `README.md` - local testing and deployment notes
 
 ## Local Testing
@@ -50,8 +51,17 @@ NWL2023 is the current NASPA North American tournament lexicon. NASPA says elect
 Safe ways to use NWL2023:
 
 - Private use: download the NWL2023 text file from NASPA if you have access, then load it with the app's **Dictionary file** control.
+- Local Zyzzyva extraction: download the NASPA Zyzzyva installer ZIP and run the helper below to create a private `nwl2023.txt`.
 - Same-origin hosting: place a licensed file named `nwl2023.txt` next to `index.html` only if your use allows hosting or redistribution.
 - Public GitHub Pages: do not publish the full NWL2023 list unless you have permission to redistribute it.
+
+To extract NWL2023 from a downloaded NASPA Zyzzyva installer ZIP:
+
+```bash
+python3 scripts/extract_zyzzyva_nwl2023.py ~/Downloads/NASPAZyzzyva342.zip
+```
+
+The helper was tested with the Linux NASPA Zyzzyva ZIP and requires `bsdtar`. The generated `nwl2023.txt` is ignored by git. Keep it private unless NASPA grants permission to redistribute it.
 
 ## Example Search
 
@@ -101,10 +111,11 @@ Use a newline-separated text file.
 
 Requirements for dictionary entries:
 
-- One word per line.
-- Letters only.
+- One entry per line.
+- Plain word lists can contain one word per line.
+- Zyzzyva-style lines can contain a word followed by definitions; the app reads the first token.
 - English A-Z words are normalized to uppercase.
-- Lines with punctuation, spaces, digits, or other characters are ignored.
+- Lines whose first token contains punctuation, spaces, digits, or other characters are ignored.
 
 ## GitHub Pages Deployment
 
