@@ -155,6 +155,12 @@ input[type="file"] {
   text-transform: none;
 }
 
+input[type="checkbox"] {
+  width: auto;
+  min-height: auto;
+  padding: 0;
+}
+
 textarea {
   min-height: 146px;
   resize: vertical;
@@ -200,6 +206,32 @@ button:active:not(:disabled) {
 button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+.secondary-button {
+  min-height: 42px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--accent-strong);
+  font-size: 0.92rem;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.checkbox-field {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.checkbox-field span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 650;
 }
 
 .status-message {

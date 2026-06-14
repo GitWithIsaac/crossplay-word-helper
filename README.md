@@ -50,7 +50,7 @@ NWL2023 is the current NASPA North American tournament lexicon. NASPA says elect
 
 Safe ways to use NWL2023:
 
-- Private use: download the NWL2023 text file from NASPA if you have access, then load it with the app's **Dictionary file** control.
+- Private browser use: download or extract the NWL2023 text file if you have access, then load it with the app's **Dictionary file** control. Leave **Remember on this device** checked to store the normalized word list in your browser for future visits.
 - Local Zyzzyva extraction: download the NASPA Zyzzyva installer ZIP and run the helper below to create a private `nwl2023.txt`.
 - Same-origin hosting: place a licensed file named `nwl2023.txt` next to `index.html` only if your use allows hosting or redistribution.
 - Public GitHub Pages: do not publish the full NWL2023 list unless you have permission to redistribute it.
@@ -62,6 +62,15 @@ python3 scripts/extract_zyzzyva_nwl2023.py ~/Downloads/NASPAZyzzyva342.zip
 ```
 
 The helper was tested with the Linux NASPA Zyzzyva ZIP and requires `bsdtar`. The generated `nwl2023.txt` is ignored by git. Keep it private unless NASPA grants permission to redistribute it.
+
+On the hosted GitHub Pages app, the easiest private workflow is:
+
+1. Open the app.
+2. Choose your local `nwl2023.txt` with **Dictionary file**.
+3. Keep **Remember on this device** checked.
+4. On later visits from the same browser, the app loads the saved private dictionary before the public fallback.
+
+Use **Forget saved dictionary** to remove the saved copy from that browser.
 
 ## Example Search
 
@@ -92,6 +101,7 @@ Expected sample results include:
 - **Group results** can show results by fragment or as one combined list.
 - **Sort results** can sort by score, word length, or alphabetically.
 - **Dictionary file** loads a local newline-separated `.txt` word list in the browser.
+- **Remember on this device** stores an uploaded dictionary in browser storage for future visits.
 - **Rack only** results show words made entirely from the rack, without using board fragments.
 - In grouped mode, click a result header to collapse or expand that group.
 

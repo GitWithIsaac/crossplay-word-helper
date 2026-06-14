@@ -76,11 +76,16 @@
           </label>
         </div>
 
-        <label class="field dictionary-field">
+        <div class="field dictionary-field">
           <span>Dictionary file</span>
           <input id="dictionary-file-input" type="file" accept=".txt,text/plain">
+          <label class="checkbox-field">
+            <input id="remember-dictionary-input" type="checkbox" checked>
+            <span>Remember on this device</span>
+          </label>
+          <button id="clear-dictionary-button" class="secondary-button" type="button" hidden>Forget saved dictionary</button>
           <small>Load a licensed NWL2023 text file for full coverage.</small>
-        </label>
+        </div>
 
         <button id="search-button" type="submit" disabled>Search</button>
         <p id="status-message" class="status-message" role="status">Loading dictionary...</p>

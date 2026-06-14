@@ -46,6 +46,7 @@
     { url: "words.txt", label: "sample words.txt", sample: true },
   ]);
   const RACK_ONLY_GROUP = "Rack only";
+  const STORED_DICTIONARY_KEY = "crossplay-word-helper.dictionary.v1";
 
   function normalizeWord(value) {
     const word = String(value || "")
@@ -407,6 +408,45 @@
     };
   }
 
+  function loadStoredDictionary(storage) {
+    const raw = storage.getItem(STORED_DICTIONARY_KEY);
+
+    if (!raw) {
+      return null;
+    }
+
+    const parsed = JSON.parse(raw);
+    const words = Array.isArray(parsed.words) ? parsed.words.map(normalizeWord).filter(Boolean) : [];
+
+    if (words.length === 0) {
+      storage.removeItem(STORED_DICTIONARY_KEY);
+      return null;
+    }
+
+    return {
+      words,
+      source: {
+        label: `saved ${parsed.label || "dictionary"}`,
+        sample: false,
+        stored: true,
+      },
+    };
+  }
+
+  function saveStoredDictionary(storage, dictionarySnapshot) {
+    storage.setItem(
+      STORED_DICTIONARY_KEY,
+      JSON.stringify({
+        label: dictionarySnapshot.source.label || "dictionary",
+        words: dictionarySnapshot.words,
+      }),
+    );
+  }
+
+  function clearStoredDictionary(storage) {
+    storage.removeItem(STORED_DICTIONARY_KEY);
+  }
+
   function createElement(tagName, className, text) {
     const element = document.createElement(tagName);
 
@@ -538,6 +578,8 @@
       groupModeInput: document.querySelector("#group-mode-input"),
       sortModeInput: document.querySelector("#sort-mode-input"),
       dictionaryFileInput: document.querySelector("#dictionary-file-input"),
+      rememberDictionaryInput: document.querySelector("#remember-dictionary-input"),
+      clearDictionaryButton: document.querySelector("#clear-dictionary-button"),
       searchButton: document.querySelector("#search-button"),
       statusMessage: document.querySelector("#status-message"),
       emptyState: document.querySelector("#empty-state"),
@@ -560,6 +602,7 @@
       const sampleNote = source.sample ? " Sample fallback only." : "";
 
       setStatus(`Loaded ${wordCount} words from ${sourceLabel}.${sampleNote}`, false);
+      elements.clearDictionaryButton.hidden = !source.stored;
       renderEmptyState(elements, "Ready to search", "Enter rack letters and one fragment per line.");
     }
 
@@ -594,6 +637,16 @@
       handleSearch();
     });
 
+    elements.clearDictionaryButton.addEventListener("click", () => {
+      try {
+        clearStoredDictionary(window.localStorage);
+        elements.clearDictionaryButton.hidden = true;
+        setStatus("Forgot the saved dictionary on this device. Reload to use the hosted fallback.", false);
+      } catch (error) {
+        setStatus(`Could not forget the saved dictionary. ${error.message}`, true);
+      }
+    });
+
     elements.dictionaryFileInput.addEventListener("change", () => {
       const file = elements.dictionaryFileInput.files[0];
 
@@ -607,6 +660,17 @@
       readDictionaryFile(file)
         .then(({ words, source }) => {
           setDictionary(words, source);
+
+          if (elements.rememberDictionaryInput.checked) {
+            try {
+              saveStoredDictionary(window.localStorage, { words, source });
+              elements.clearDictionaryButton.hidden = false;
+              setStatus(`Loaded and remembered ${words.length.toLocaleString()} words from ${source.label}.`, false);
+            } catch (error) {
+              setStatus(`Loaded ${words.length.toLocaleString()} words from ${source.label}, but could not remember it. ${error.message}`, true);
+            }
+          }
+
           handleSearch();
         })
         .catch((error) => {
@@ -614,6 +678,21 @@
           setStatus(`Could not load ${file.name}. ${error.message}`, true);
         });
     });
+
+    try {
+      const storedDictionary = loadStoredDictionary(window.localStorage);
+
+      if (storedDictionary) {
+        setDictionary(storedDictionary.words, storedDictionary.source);
+        return;
+      }
+    } catch (error) {
+      try {
+        clearStoredDictionary(window.localStorage);
+      } catch (storageError) {
+        // Continue to hosted fallback when browser storage is unavailable.
+      }
+    }
 
     loadDictionaryFromSources(DEFAULT_DICTIONARY_SOURCES)
       .then(({ words, source }) => {
@@ -629,14 +708,17 @@
   return {
     DEFAULT_DICTIONARY_SOURCES,
     LETTER_SCORES,
+    clearStoredDictionary,
     flattenGroups,
     loadDictionaryFromSources,
+    loadStoredDictionary,
     normalizeDictionaryText,
     normalizeAffix,
     normalizeWord,
     parsePatterns,
     parseRack,
     readDictionaryFile,
+    saveStoredDictionary,
     scoreWord,
     findMatches,
     initApp,
