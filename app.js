@@ -45,6 +45,7 @@
     { url: "dictionary.txt", label: "dictionary.txt", sample: false },
     { url: "words.txt", label: "sample words.txt", sample: true },
   ]);
+  const RACK_ONLY_GROUP = "Rack only";
 
   function normalizeWord(value) {
     const word = String(value || "").trim().toUpperCase();
@@ -264,6 +265,12 @@
     return /[_?]/.test(pattern) ? matchExactPattern(word, pattern, rack) : matchFragment(word, pattern, rack);
   }
 
+  function matchRackOnly(word, rack) {
+    const positions = word.split("").map((_, index) => index);
+    const consumed = consumeRackForPositions(word, positions, rack);
+    return consumed ? buildResult(word, consumed) : null;
+  }
+
   function wordPassesFilters(word, filters) {
     return (!filters.startsWith || word.startsWith(filters.startsWith)) && (!filters.endsWith || word.endsWith(filters.endsWith));
   }
@@ -277,7 +284,9 @@
       startsWith: normalizeAffix(options.startsWithInput),
       endsWith: normalizeAffix(options.endsWithInput),
     };
-    const groups = {};
+    const groups = {
+      [RACK_ONLY_GROUP]: [],
+    };
 
     patterns.forEach((pattern) => {
       groups[pattern] = [];
@@ -287,6 +296,12 @@
       .map(normalizeWord)
       .filter((word, index, words) => word && word.length >= minLength && words.indexOf(word) === index && wordPassesFilters(word, filters))
       .forEach((word) => {
+        const rackOnlyResult = matchRackOnly(word, rack);
+
+        if (rackOnlyResult) {
+          groups[RACK_ONLY_GROUP].push(rackOnlyResult);
+        }
+
         patterns.forEach((pattern) => {
           const result = matchWord(word, pattern, rack);
 
@@ -403,6 +418,10 @@
     return element;
   }
 
+  function makeSafeId(value, index) {
+    return `${String(value).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "group"}-${index}`;
+  }
+
   function renderEmptyState(elements, title, message) {
     elements.results.replaceChildren();
     elements.emptyState.hidden = false;
@@ -420,18 +439,24 @@
       return;
     }
 
-    patterns.forEach((pattern) => {
+    patterns.forEach((pattern, index) => {
       const matches = groups[pattern];
       const group = createElement("section", "fragment-group");
-      const heading = createElement("div", "fragment-heading");
+      const heading = createElement("button", "fragment-heading fragment-toggle");
       const title = createElement("h2", null, pattern);
       const count = createElement("span", "count-pill", `${matches.length} match${matches.length === 1 ? "" : "es"}`);
+      const content = createElement("div", "fragment-content");
+      const contentId = makeSafeId(pattern, index);
 
+      heading.type = "button";
+      heading.setAttribute("aria-expanded", "true");
+      heading.setAttribute("aria-controls", contentId);
+      content.id = contentId;
       heading.append(title, count);
       group.append(heading);
 
       if (matches.length === 0) {
-        group.append(createElement("p", "group-empty", "No matches for this fragment."));
+        content.append(createElement("p", "group-empty", "No matches for this fragment."));
       } else {
         const rows = createElement("div", "result-rows");
 
@@ -448,9 +473,16 @@
           rows.append(row);
         });
 
-        group.append(rows);
+        content.append(rows);
       }
 
+      heading.addEventListener("click", () => {
+        const isExpanded = heading.getAttribute("aria-expanded") === "true";
+        heading.setAttribute("aria-expanded", String(!isExpanded));
+        content.hidden = isExpanded;
+      });
+
+      group.append(content);
       elements.results.append(group);
     });
   }
@@ -480,7 +512,7 @@
       const details = createElement("div", "rack-used");
       const rackLabel = createElement("span", null, "Rack used: ");
       const rackValue = createElement("strong", null, match.rackUsed || "none");
-      const fragments = createElement("span", null, ` | Fragments: ${match.fragments.join(", ")}`);
+      const fragments = createElement("span", null, ` | Matches: ${match.fragments.join(", ")}`);
 
       details.append(rackLabel, rackValue, fragments);
       row.append(word, score, details);

@@ -82,6 +82,8 @@ Expected sample results include:
 - **Group results** can show results by fragment or as one combined list.
 - **Sort results** can sort by score, word length, or alphabetically.
 - **Dictionary file** loads a local newline-separated `.txt` word list in the browser.
+- **Rack only** results show words made entirely from the rack, without using board fragments.
+- In grouped mode, click a result header to collapse or expand that group.
 
 ## Matching Rules
 
