@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crossplay Word Helper</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div class="tile-mark" aria-hidden="true">
+          <span>C</span>
+          <span>W</span>
+          <span>H</span>
+        </div>
+        <div>
+          <p class="eyebrow">Rack + board fragments</p>
+          <h1>Crossplay Word Helper</h1>
+        </div>
+      </header>
+
+      <form id="search-form" class="search-panel">
+        <label class="field">
+          <span>Rack letters</span>
+          <input id="rack-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="ZOSDAGT or A?RST*" aria-describedby="rack-hint">
+          <small id="rack-hint">Use ? or * for blank tiles.</small>
+        </label>
+
+        <label class="field">
+          <span>Fragments and patterns</span>
+          <textarea id="patterns-input" rows="6" spellcheck="false" placeholder="XI&#10;OW&#10;_IGHT"></textarea>
+        </label>
+
+        <div class="number-grid">
+          <label class="field">
+            <span>Minimum length</span>
+            <input id="min-length-input" type="number" min="1" step="1" value="2">
+          </label>
+
+          <label class="field">
+            <span>Max results</span>
+            <input id="max-results-input" type="number" min="1" step="1" value="50">
+          </label>
+        </div>
+
+        <div class="filter-grid">
+          <label class="field">
+            <span>Starts with</span>
+            <input id="starts-with-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="S">
+          </label>
+
+          <label class="field">
+            <span>Ends with</span>
+            <input id="ends-with-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="W">
+          </label>
+        </div>
+
+        <div class="option-grid">
+          <label class="field">
+            <span>Group results</span>
+            <select id="group-mode-input">
+              <option value="fragment">By fragment</option>
+              <option value="flat">All results</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Sort results</span>
+            <select id="sort-mode-input">
+              <option value="score">Score</option>
+              <option value="length">Length</option>
+              <option value="alpha">Alphabetical</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field dictionary-field">
+          <span>Dictionary file</span>
+          <input id="dictionary-file-input" type="file" accept=".txt,text/plain">
+          <small>Load a licensed NWL2023 text file for full coverage.</small>
+        </label>
+
+        <button id="search-button" type="submit" disabled>Search</button>
+        <p id="status-message" class="status-message" role="status">Loading dictionary...</p>
+      </form>
+
+      <section class="results-shell" aria-live="polite">
+        <div id="empty-state" class="empty-state">
+          <h2>Ready when the dictionary loads</h2>
+          <p>Enter rack letters and one fragment per line to see matching words.</p>
+        </div>
+        <div id="results" class="results-list"></div>
+      </section>
+    </main>
+  </body>
+</html>
